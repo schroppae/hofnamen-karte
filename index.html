@@ -44,6 +44,15 @@ h1{font-size:19px;margin:0 12px 0 0;font-weight:700;white-space:nowrap}
 .leaflet-popup-content a{display:inline-block;margin-top:6px;margin-right:10px}
 #info{margin-bottom:env(safe-area-inset-bottom);position:absolute;z-index:999;bottom:22px;left:10px;background:rgba(255,255,255,.95);padding:6px 10px;border-radius:6px;font-size:13px;box-shadow:0 1px 4px rgba(0,0,0,.3)}
 @media(max-width:600px){h1{font-size:17px;width:100%}.knöpfe button{padding:8px 10px;font-size:14px}}
+#teilen{border:0;border-radius:12px;padding:20px;max-width:min(92vw,360px);text-align:center;box-shadow:0 10px 40px rgba(0,0,0,.35)}
+#teilen::backdrop{background:rgba(0,0,0,.45)}
+#teilen h2{margin:0 0 6px;font-size:20px;color:var(--grün)}
+#teilen img{image-rendering:pixelated;display:block;margin:8px auto;background:#fff}
+#teilen .link{font-size:14px;word-break:break-all;background:var(--hell);padding:6px 8px;border-radius:6px}
+#teilen .zeile{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+#teilen .zeile button{font:inherit;font-size:15px;min-height:44px;padding:8px 14px;border-radius:8px;border:2px solid var(--grün);background:#fff;color:var(--grün);cursor:pointer}
+#teilen .zeile button:first-child{background:var(--grün);color:#fff}
+#t-status{min-height:1.2em;font-size:14px;margin:8px 0 0}
 </style>
 </head>
 <body>
@@ -58,10 +67,23 @@ h1{font-size:19px;margin:0 12px 0 0;font-weight:700;white-space:nowrap}
     <button id="b-luft" aria-pressed="true">Luftbild</button>
     <button id="b-alt" aria-pressed="false" title="Topographische Karte von 1959">Karte 1959</button>
     <button id="b-ort" title="Zu meinem Standort">Mein Standort</button>
+    <button id="b-teilen">Teilen</button>
     <button id="b-app" hidden>Als App installieren</button>
   </div>
 </header>
 <div id="karte"></div>
+<dialog id="teilen" aria-labelledby="teilen-titel">
+  <h2 id="teilen-titel">Karte teilen</h2>
+  <p>QR-Code mit dem Handy abfotografieren oder den Link weitergeben:</p>
+  <img src="icons/qr-link.png" width="220" height="220" alt="QR-Code zur Hofnamen-Karte">
+  <p class="link" id="teilen-link">https://schroppae.github.io/hofnamen-karte/</p>
+  <div class="zeile">
+    <button id="t-share" hidden>Teilen …</button>
+    <button id="t-kopieren">Link kopieren</button>
+    <button id="t-zu">Schließen</button>
+  </div>
+  <p id="t-status" role="status"></p>
+</dialog>
 <div id="info">Höfe werden geladen …</div>
 
 <script src="lib/leaflet/leaflet.js"></script>

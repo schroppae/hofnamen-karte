@@ -1,11 +1,11 @@
 // Service Worker: macht die Karte installierbar und offline nutzbar.
 // Seite + Hofnamen werden gespeichert, die Karte 1959 beim Ansehen nach und nach.
 // Fremde Kartenbilder (OpenStreetMap, Luftbild) werden NICHT gespeichert.
-const VERSION = 'v1';
+const VERSION = 'v2';
 const KERN = `kern-${VERSION}`, KACHELN = 'kacheln-1959-v1';
 const DATEIEN = ['./', 'index.html', 'app.js', 'hinweise.html', 'manifest.webmanifest',
   'lib/leaflet/leaflet.css', 'lib/leaflet/leaflet.js', 'data/hoefe.json',
-  'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png', 'icons/favicon-32.png'];
+  'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png', 'icons/favicon-32.png', 'icons/qr-link.png'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(KERN).then(c => c.addAll(DATEIEN)).then(() => self.skipWaiting()));

@@ -135,4 +135,24 @@ const bApp = document.getElementById('b-app');
 addEventListener('beforeinstallprompt', e => { e.preventDefault(); installHinweis = e; bApp.hidden = false; });
 bApp.onclick = async () => { if (!installHinweis) return; installHinweis.prompt(); await installHinweis.userChoice; installHinweis = null; bApp.hidden = true; };
 addEventListener('appinstalled', () => { bApp.hidden = true; });
+// Teilen + QR-Code
+const LINK = 'https://schroppae.github.io/hofnamen-karte/';
+const dlg = document.getElementById('teilen'), tStatus = document.getElementById('t-status');
+const tShare = document.getElementById('t-share');
+if (navigator.share) tShare.hidden = false;
+document.getElementById('b-teilen').onclick = () => { tStatus.textContent = ''; dlg.showModal(); };
+document.getElementById('t-zu').onclick = () => dlg.close();
+dlg.addEventListener('click', e => { if (e.target === dlg) dlg.close(); });
+tShare.onclick = async () => {
+  try { await navigator.share({title: 'Hofnamen im Isarwinkel', text: 'Karte mit den alten Hofnamen im Isarwinkel', url: LINK}); }
+  catch (e) { /* abgebrochen */ }
+};
+document.getElementById('t-kopieren').onclick = async () => {
+  try { await navigator.clipboard.writeText(LINK); tStatus.textContent = 'Link kopiert.'; }
+  catch (e) {
+    const r = document.createRange(); r.selectNodeContents(document.getElementById('teilen-link'));
+    const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r);
+    tStatus.textContent = 'Link markiert – jetzt kopieren.';
+  }
+};
 }
