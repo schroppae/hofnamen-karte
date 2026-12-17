@@ -12,16 +12,16 @@ jobs:
       - run: sudo apt-get update -qq && sudo apt-get install -y -qq gdal-bin imagemagick >/dev/null
       - run: |
           mkdir -p probe
+          crop() { # sheet name px py (preview coords)
+            W=$(identify -format %w $1.png); f=$(python3 -c "print($W/1200)")
+            X=$(python3 -c "print(int($3*$f)-120)"); Y=$(python3 -c "print(int($4*$f)-120)")
+            convert $1.png -crop 240x240+$X+$Y +repage -scale 300% probe/$1_$2_${X}_${Y}.png
+          }
           for s in 8235 8335; do
             curl -sSL -o $s.pdf https://geodaten.bayern.de/odd/m/3/daten/historischekarten/tk25/daten/02_${s}_N_1959.pdf
-            gdal_translate -q -of PNG $s.pdf $s.png
-            convert $s.png -resize 1200x probe/${s}_preview.jpg
-            identify $s.png
-            W=$(identify -format %w $s.png); H=$(identify -format %h $s.png)
-            convert $s.png -crop 500x500+0+0 probe/${s}_ul.jpg
-            convert $s.png -crop 500x500+$((W-500))+0 probe/${s}_ur.jpg
-            convert $s.png -crop 500x500+0+$((H-500)) probe/${s}_ll.jpg
-            convert $s.png -crop 500x500+$((W-500))+$((H-500)) probe/${s}_lr.jpg
+            gdal_translate -q -of PNG $s.pdf $s.png; identify $s.png
           done
+          crop 8235 ul 68 127; crop 8235 ur 1048 127; crop 8235 ll 68 1000; crop 8235 lr 1048 1000
+          crop 8335 ul 78 117; crop 8335 ur 1058 117; crop 8335 ll 78 992; crop 8335 lr 1058 992
           git config user.name bot; git config user.email bot@users.noreply.github.com
           git add probe && git commit -qm "probe [skip ci]" && git push
