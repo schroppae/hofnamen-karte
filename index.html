@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hofnamen im Isarwinkel</title>
+<meta name="description" content="Karte der alten Hofnamen rund um Bad Tölz, Gaißach und Lenggries, mit Luftbild und Suche.">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+      integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
+<style>
+:root{--grün:#1f4d2b;--hell:#f4f1e8;--akzent:#c8452c;--tinte:#1b1b1b}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--tinte);display:flex;flex-direction:column}
+header{background:var(--grün);color:#fff;padding:8px 12px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+h1{font-size:19px;margin:0 12px 0 0;font-weight:700;white-space:nowrap}
+.suche{position:relative;flex:1 1 260px;max-width:460px}
+#q{width:100%;font-size:16px;padding:10px 12px;border:0;border-radius:8px}
+#treffer{position:absolute;top:100%;left:0;right:0;z-index:1000;background:#fff;color:var(--tinte);margin:4px 0 0;padding:0;list-style:none;border-radius:8px;box-shadow:0 6px 20px rgba(0,0,0,.25);max-height:60vh;overflow:auto}
+#treffer:empty{display:none}
+#treffer li{padding:10px 12px;cursor:pointer;border-bottom:1px solid #eee}
+#treffer li:hover,#treffer li.aktiv{background:var(--hell)}
+#treffer b{display:block}
+#treffer small{color:#555}
+.knöpfe{display:flex;gap:6px}
+.knöpfe button{font:inherit;font-size:15px;padding:9px 12px;border-radius:8px;border:2px solid #fff;background:transparent;color:#fff;cursor:pointer;min-height:44px}
+.knöpfe button[aria-pressed=true]{background:#fff;color:var(--grün);font-weight:700}
+#karte{flex:1;min-height:0}
+.hof-label{background:rgba(255,255,255,.92);border:1px solid #888;border-radius:4px;padding:1px 5px;font-weight:700;font-size:13px;color:#222;box-shadow:none}
+.hof-label::before{display:none}
+.luftbild .hof-label{background:rgba(255,255,240,.95);border-color:#333}
+.ohne-labels .hof-label{display:none}
+.leaflet-popup-content{font-size:15px;line-height:1.4}
+.leaflet-popup-content h2{margin:0 0 4px;font-size:18px;color:var(--grün)}
+.leaflet-popup-content a{display:inline-block;margin-top:6px;margin-right:10px}
+#info{position:absolute;z-index:999;bottom:22px;left:10px;background:rgba(255,255,255,.95);padding:6px 10px;border-radius:6px;font-size:13px;box-shadow:0 1px 4px rgba(0,0,0,.3)}
+@media(max-width:600px){h1{font-size:17px;width:100%}.knöpfe button{padding:8px 10px;font-size:14px}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Hofnamen im Isarwinkel</h1>
+  <div class="suche">
+    <input id="q" type="search" placeholder="Hofname oder Adresse suchen …" autocomplete="off" aria-label="Suche">
+    <ul id="treffer" role="listbox"></ul>
+  </div>
+  <div class="knöpfe" role="group" aria-label="Kartenart">
+    <button id="b-karte" aria-pressed="false">Karte</button>
+    <button id="b-luft" aria-pressed="true">Luftbild</button>
+    <button id="b-ort" title="Zu meinem Standort">Mein Standort</button>
+  </div>
+</header>
+<div id="karte"></div>
+<div id="info">Höfe werden geladen …</div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+        integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+<script>
+{
+const LABEL_AB_ZOOM = 15;
+const START = [47.7300, 11.5700], START_ZOOM = 16; // Wiedmoos, Gaißach
+
+const karte = L.map('karte', {zoomControl: true, maxZoom: 20}).setView(START, START_ZOOM);
+
+const osm = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+  maxZoom: 20, maxNativeZoom: 19,
+  attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>-Mitwirkende'
+});
+const luftbild = L.tileLayer.wms('https://geoservices.bayern.de/od/wms/dop/v1/dop20', {
+  layers: 'by_dop20c', format: 'image/jpeg', maxZoom: 20,
+  attribution: 'Luftbild: © <a href="https://geodaten.bayern.de/opengeodata/">Bayerische Vermessungsverwaltung</a> (CC BY 4.0)'
+});
+
+const bKarte = document.getElementById('b-karte'), bLuft = document.getElementById('b-luft');
+function setzeGrundkarte(art) {
+  const luft = art === 'luft';
+  karte.removeLayer(luft ? osm : luftbild);
+  (luft ? luftbild : osm).addTo(karte);
+  bLuft.setAttribute('aria-pressed', luft);
+  bKarte.setAttribute('aria-pressed', !luft);
+  karte.getContainer().classList.toggle('luftbild', luft);
+  try { localStorage.setItem('grundkarte', art); } catch (e) {}
+}
+let gespeichert = 'luft';
+try { gespeichert = localStorage.getItem('grundkarte') || 'luft'; } catch (e) {}
+setzeGrundkarte(gespeichert);
+bKarte.onclick = () => setzeGrundkarte('karte');
+bLuft.onclick = () => setzeGrundkarte('luft');
+
+document.getElementById('b-ort').onclick = () => karte.locate({setView: true, maxZoom: 17});
+karte.on('locationerror', () => info('Standort nicht verfügbar.'));
+
+function zeigeLabels() {
+  karte.getContainer().classList.toggle('ohne-labels', karte.getZoom() < LABEL_AB_ZOOM);
+}
+karte.on('zoomend', zeigeLabels); zeigeLabels();
+
+const infoEl = document.getElementById('info');
+function info(t) { infoEl.textContent = t; }
+
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const norm = s => s.toLowerCase().replace(/ß/g, 'ss').normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+
+// WGS84 -> UTM Zone 32 (für den Link in den BayernAtlas)
+function utm32(lat, lon) {
+  const a = 6378137, f = 1 / 298.257223563, k0 = 0.9996, e2 = f * (2 - f), ep2 = e2 / (1 - e2);
+  const φ = lat * Math.PI / 180, λ = lon * Math.PI / 180, λ0 = 9 * Math.PI / 180;
+  const N = a / Math.sqrt(1 - e2 * Math.sin(φ) ** 2), T = Math.tan(φ) ** 2, C = ep2 * Math.cos(φ) ** 2, A = Math.cos(φ) * (λ - λ0);
+  const M = a * ((1 - e2 / 4 - 3 * e2 ** 2 / 64 - 5 * e2 ** 3 / 256) * φ - (3 * e2 / 8 + 3 * e2 ** 2 / 32 + 45 * e2 ** 3 / 1024) * Math.sin(2 * φ)
+    + (15 * e2 ** 2 / 256 + 45 * e2 ** 3 / 1024) * Math.sin(4 * φ) - (35 * e2 ** 3 / 3072) * Math.sin(6 * φ));
+  const E = k0 * N * (A + (1 - T + C) * A ** 3 / 6 + (5 - 18 * T + T ** 2 + 72 * C - 58 * ep2) * A ** 5 / 120) + 500000;
+  const Nn = k0 * (M + N * Math.tan(φ) * (A ** 2 / 2 + (5 - T + 9 * C + 4 * C ** 2) * A ** 4 / 24 + (61 - 58 * T + T ** 2 + 600 * C - 330 * ep2) * A ** 6 / 720));
+  return [Math.round(E), Math.round(Nn)];
+}
+
+function popup(h) {
+  const [E, N] = utm32(h.lat, h.lon);
+  const ba = `https://geoportal.bayern.de/bayernatlas/?lang=de&topic=ba&bgLayer=luftbild&E=${E}&N=${N}&zoom=12&crosshair=marker`;
+  const osmLink = `https://www.openstreetmap.org/${h.id}`;
+  return `<h2>${esc(h.name)}</h2>` +
+    (h.adresse ? `<div>${esc(h.adresse)}${h.ort ? ', ' + esc(h.ort) : ''}</div>` : '') +
+    (h.altnr ? `<div>Alte Hausnummer: ${esc(h.altnr)}</div>` : '') +
+    `<a href="${ba}" target="_blank" rel="noopener">Im BayernAtlas</a>` +
+    `<a href="${osmLink}" target="_blank" rel="noopener">In OpenStreetMap</a>`;
+}
+
+let hoefe = [];
+fetch('data/hoefe.json').then(r => r.json()).then(d => {
+  hoefe = d.hoefe;
+  for (const h of hoefe) {
+    h.such = norm([h.name, h.adresse, h.ort, h.altnr].join(' '));
+    h.marker = L.circleMarker([h.lat, h.lon], {radius: 6, color: '#fff', weight: 2, fillColor: '#c8452c', fillOpacity: 1})
+      .bindTooltip(esc(h.name), {permanent: true, direction: 'right', offset: [6, 0], className: 'hof-label'})
+      .bindPopup(() => popup(h))
+      .addTo(karte);
+  }
+  info(`${hoefe.length} Höfe · Stand ${d.stand}`);
+}).catch(() => info('Hofdaten konnten nicht geladen werden.'));
+
+// Suche
+const q = document.getElementById('q'), liste = document.getElementById('treffer');
+let aktiv = -1, aktuelle = [];
+function suche() {
+  const t = norm(q.value.trim());
+  aktiv = -1;
+  if (t.length < 2) { liste.innerHTML = ''; aktuelle = []; return; }
+  const teile = t.split(/\s+/);
+  aktuelle = hoefe.filter(h => teile.every(x => h.such.includes(x)))
+    .sort((a, b) => (norm(b.name).startsWith(t) - norm(a.name).startsWith(t)) || a.name.localeCompare(b.name, 'de'))
+    .slice(0, 40);
+  liste.innerHTML = aktuelle.length
+    ? aktuelle.map((h, i) => `<li role="option" data-i="${i}"><b>${esc(h.name)}</b><small>${esc(h.adresse || '')}${h.altnr ? ' · alte Nr. ' + esc(h.altnr) : ''}</small></li>`).join('')
+    : '<li>Nichts gefunden</li>';
+}
+function gehZu(h) {
+  liste.innerHTML = ''; q.blur();
+  karte.flyTo([h.lat, h.lon], 18, {duration: 0.8});
+  karte.once('moveend', () => h.marker.openPopup());
+}
+q.addEventListener('input', suche);
+q.addEventListener('keydown', e => {
+  const li = [...liste.querySelectorAll('li[data-i]')];
+  if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+    e.preventDefault();
+    aktiv = Math.max(0, Math.min(li.length - 1, aktiv + (e.key === 'ArrowDown' ? 1 : -1)));
+    li.forEach((x, i) => x.classList.toggle('aktiv', i === aktiv));
+  } else if (e.key === 'Enter' && aktuelle.length) {
+    gehZu(aktuelle[Math.max(aktiv, 0)]);
+  } else if (e.key === 'Escape') { liste.innerHTML = ''; }
+});
+liste.addEventListener('click', e => {
+  const li = e.target.closest('li[data-i]');
+  if (li) gehZu(aktuelle[+li.dataset.i]);
+});
+document.addEventListener('click', e => { if (!e.target.closest('.suche')) liste.innerHTML = ''; });
+}
+</script>
+</body>
+</html>
