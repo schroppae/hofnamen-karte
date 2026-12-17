@@ -6,8 +6,8 @@ jobs:
   look:
     runs-on: ubuntu-latest
     steps:
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq gdal-bin >/dev/null && gdalinfo --version
       - run: |
-          curl -sSL -o hist.kml https://geodaten.bayern.de/odd/m/3/daten/historischekarten/tk25/kml/hist_tk25.kml
-          ls -la hist.kml; file hist.kml
-          head -c 3000 hist.kml; echo
-          grep -n -i -E "8235|8335|8234|Bad T|Lenggries" hist.kml | head -60
+          curl -sSL -o a.pdf https://geodaten.bayern.de/odd/m/3/daten/historischekarten/tk25/daten/02_8235_N_1959.pdf
+          ls -la a.pdf
+          gdalinfo a.pdf | head -80
