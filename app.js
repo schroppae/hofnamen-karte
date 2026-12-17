@@ -14,21 +14,30 @@ const luftbild = L.tileLayer.wms('https://geoservices.bayern.de/od/wms/dop/v1/do
 });
 karte.attributionControl.setPrefix('<a href="hinweise.html">Quellen &amp; Datenschutz</a> | Hofnamen: © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap-Mitwirkende</a> (ODbL)');
 
-const bKarte = document.getElementById('b-karte'), bLuft = document.getElementById('b-luft');
+const tk25 = L.tileLayer('tiles/tk25-1959/{z}/{x}/{y}.png', {
+  minZoom: 11, maxNativeZoom: 15, maxZoom: 20,
+  bounds: [[47.59, 11.49], [47.81, 11.68]],
+  attribution: 'Karte 1959: Historische TK25, <a href="https://www.geodaten.bayern.de">Bayerische Vermessungsverwaltung – www.geodaten.bayern.de</a>, <a href="https://creativecommons.org/licenses/by/4.0/deed.de">CC BY 4.0</a> (georeferenziert und zugeschnitten)'
+});
+const alt = L.layerGroup([L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {maxZoom: 20, maxNativeZoom: 19, opacity: 0.45,
+  attribution: 'Umgebung: © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'}), tk25]);
+const ansichten = {karte: osm, luft: luftbild, alt: alt};
+const knoepfe = {karte: document.getElementById('b-karte'), luft: document.getElementById('b-luft'), alt: document.getElementById('b-alt')};
 function setzeGrundkarte(art) {
-  const luft = art === 'luft';
-  karte.removeLayer(luft ? osm : luftbild);
-  (luft ? luftbild : osm).addTo(karte);
-  bLuft.setAttribute('aria-pressed', luft);
-  bKarte.setAttribute('aria-pressed', !luft);
-  karte.getContainer().classList.toggle('luftbild', luft);
+  if (!ansichten[art]) art = 'luft';
+  for (const k in ansichten) {
+    if (k !== art) karte.removeLayer(ansichten[k]);
+    knoepfe[k].setAttribute('aria-pressed', k === art);
+  }
+  ansichten[art].addTo(karte);
+  karte.getContainer().classList.toggle('luftbild', art === 'luft');
+  karte.getContainer().classList.toggle('alt', art === 'alt');
   try { localStorage.setItem('grundkarte', art); } catch (e) {}
 }
 let gespeichert = 'luft';
 try { gespeichert = localStorage.getItem('grundkarte') || 'luft'; } catch (e) {}
 setzeGrundkarte(gespeichert);
-bKarte.onclick = () => setzeGrundkarte('karte');
-bLuft.onclick = () => setzeGrundkarte('luft');
+for (const k in knoepfe) knoepfe[k].onclick = () => setzeGrundkarte(k);
 
 document.getElementById('b-ort').onclick = () => karte.locate({setView: true, maxZoom: 17});
 karte.on('locationerror', () => info('Standort nicht verfügbar.'));
@@ -58,12 +67,12 @@ function utm32(lat, lon) {
 
 function popup(h) {
   const [E, N] = utm32(h.lat, h.lon);
-  const ba = `https://geoportal.bayern.de/bayernatlas/?lang=de&topic=ba&bgLayer=luftbild&E=${E}&N=${N}&zoom=12&crosshair=marker`;
+  const ba = `https://atlas.bayern.de/?c=${E},${N}&z=17&crh=true`;
   const osmLink = `https://www.openstreetmap.org/${h.id}`;
   return `<h2>${esc(h.name)}</h2>` +
     (h.adresse ? `<div>${esc(h.adresse)}${h.ort ? ', ' + esc(h.ort) : ''}</div>` : '') +
     (h.altnr ? `<div>Alte Hausnummer: ${esc(h.altnr)}</div>` : '') +
-    `<a href="${ba}" target="_blank" rel="noopener">Im BayernAtlas</a>` +
+    `<a href="${ba}" target="_blank" rel="noopener">Im BayernAtlas</a> <small>(dort unter „Zeitreise“ auch die Uraufnahme)</small><br>` +
     `<a href="${osmLink}" target="_blank" rel="noopener">In OpenStreetMap</a>`;
 }
 

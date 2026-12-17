@@ -29,7 +29,7 @@ h1{font-size:19px;margin:0 12px 0 0;font-weight:700;white-space:nowrap}
 #karte{flex:1;min-height:0}
 .hof-label{background:rgba(255,255,255,.92);border:1px solid #888;border-radius:4px;padding:1px 5px;font-weight:700;font-size:13px;color:#222;box-shadow:none}
 .hof-label::before{display:none}
-.luftbild .hof-label{background:rgba(255,255,240,.95);border-color:#333}
+.luftbild .hof-label,.alt .hof-label{background:rgba(255,255,240,.95);border-color:#333}
 .ohne-labels .hof-label{display:none}
 .leaflet-popup-content{font-size:15px;line-height:1.4}
 .leaflet-popup-content h2{margin:0 0 4px;font-size:18px;color:var(--grün)}
@@ -48,6 +48,7 @@ h1{font-size:19px;margin:0 12px 0 0;font-weight:700;white-space:nowrap}
   <div class="knöpfe" role="group" aria-label="Kartenart">
     <button id="b-karte" aria-pressed="false">Karte</button>
     <button id="b-luft" aria-pressed="true">Luftbild</button>
+    <button id="b-alt" aria-pressed="false" title="Topographische Karte von 1959">Karte 1959</button>
     <button id="b-ort" title="Zu meinem Standort">Mein Standort</button>
   </div>
 </header>

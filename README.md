@@ -32,6 +32,7 @@ In `tools/update_data.py` die Zeile `BBOX = (...)` anpassen (Süd, West, Nord, O
 ## Quellen und Lizenzen
 - Hofnamen/Adressen: © OpenStreetMap-Mitwirkende, [ODbL](https://opendatacommons.org/licenses/odbl/). `data/hoefe.json` ist ein Auszug daraus und steht ebenfalls unter der ODbL.
 - Luftbild DOP20: Bayerische Vermessungsverwaltung – www.geodaten.bayern.de, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.de)
+- Karte 1959: Historische TK25 (Blätter 8235, 8335), Bayerische Vermessungsverwaltung – www.geodaten.bayern.de, CC BY 4.0; georeferenziert und gekachelt mit `tools/build_tk25.py` (Workflow „Historische Karte bauen“), Kacheln in `tiles/`
 - Kartenkacheln: openstreetmap.org, gemäß [Tile Usage Policy](https://operations.osmfoundation.org/policies/tiles/)
 - Leaflet 1.9.4 (BSD-2-Clause), liegt unter `lib/leaflet/`
 - Details und Datenschutzhinweis: `hinweise.html`
