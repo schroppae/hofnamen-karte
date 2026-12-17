@@ -53,6 +53,18 @@ h1{font-size:19px;margin:0 12px 0 0;font-weight:700;white-space:nowrap}
 #teilen .zeile button{font:inherit;font-size:15px;min-height:44px;padding:8px 14px;border-radius:8px;border:2px solid var(--grün);background:#fff;color:var(--grün);cursor:pointer}
 #teilen .zeile button:first-child{background:var(--grün);color:#fff}
 #t-status{min-height:1.2em;font-size:14px;margin:8px 0 0}
+#regler{background:rgba(255,255,255,.96);padding:8px 14px 10px;border-radius:10px;box-shadow:0 2px 10px rgba(0,0,0,.35);width:min(68vw,340px);text-align:center}
+#regler[hidden]{display:none}
+#regler label{font-weight:700;font-size:14px;color:var(--grün)}
+.r-zeile{display:flex;align-items:center;gap:10px;font-size:14px;font-weight:600}
+#r-wert{flex:1;height:32px;accent-color:var(--grün)}
+body.gross{font-size:20px}
+.gross h1{font-size:23px}
+.gross #q,.gross .knöpfe button{font-size:19px}
+.gross .hof-label{font-size:18px;padding:2px 7px}
+.gross .leaflet-popup-content{font-size:19px}
+.gross .leaflet-popup-content h2{font-size:23px}
+.gross #treffer small,.gross #info,.gross .r-zeile,.gross #regler label{font-size:17px}
 </style>
 </head>
 <body>
@@ -67,6 +79,7 @@ h1{font-size:19px;margin:0 12px 0 0;font-weight:700;white-space:nowrap}
     <button id="b-luft" aria-pressed="true">Luftbild</button>
     <button id="b-alt" aria-pressed="false" title="Topographische Karte von 1959">Karte 1959</button>
     <button id="b-ort" title="Zu meinem Standort">Mein Standort</button>
+    <button id="b-gross" aria-pressed="false" title="Größere Schrift ein/aus">Schrift A+</button>
     <button id="b-teilen">Teilen</button>
     <button id="b-app" hidden>Als App installieren</button>
   </div>
@@ -84,6 +97,10 @@ h1{font-size:19px;margin:0 12px 0 0;font-weight:700;white-space:nowrap}
   </div>
   <p id="t-status" role="status"></p>
 </dialog>
+<div id="regler" hidden>
+  <label for="r-wert">Überblenden</label>
+  <div class="r-zeile"><span>Luftbild</span><input id="r-wert" type="range" min="0" max="100" value="100" aria-label="Luftbild oder Karte 1959"><span>1959</span></div>
+</div>
 <div id="info">Höfe werden geladen …</div>
 
 <script src="lib/leaflet/leaflet.js"></script>

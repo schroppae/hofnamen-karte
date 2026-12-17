@@ -19,8 +19,9 @@ const tk25 = L.tileLayer('tiles/tk25-1959/{z}/{x}/{y}.png', {
   bounds: [[47.59, 11.49], [47.81, 11.68]],
   attribution: 'Karte 1959: Historische TK25, <a href="https://www.geodaten.bayern.de">Bayerische Vermessungsverwaltung – www.geodaten.bayern.de</a>, <a href="https://creativecommons.org/licenses/by/4.0/deed.de">CC BY 4.0</a> (georeferenziert und zugeschnitten)'
 });
-const alt = L.layerGroup([L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {maxZoom: 20, maxNativeZoom: 19, opacity: 0.45,
-  attribution: 'Umgebung: © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'}), tk25]);
+const altUmgebung = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {maxZoom: 20, maxNativeZoom: 19, opacity: 0.45,
+  attribution: 'Umgebung: © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'});
+const alt = L.layerGroup([altUmgebung, tk25]);
 const ansichten = {karte: osm, luft: luftbild, alt: alt};
 const knoepfe = {karte: document.getElementById('b-karte'), luft: document.getElementById('b-luft'), alt: document.getElementById('b-alt')};
 function setzeGrundkarte(art) {
@@ -32,12 +33,36 @@ function setzeGrundkarte(art) {
   ansichten[art].addTo(karte);
   karte.getContainer().classList.toggle('luftbild', art === 'luft');
   karte.getContainer().classList.toggle('alt', art === 'alt');
+  regler.hidden = art !== 'alt';
+  ueberblende();
   try { localStorage.setItem('grundkarte', art); } catch (e) {}
 }
+// Überblenden Luftbild <-> Karte 1959
+const regler = document.getElementById('regler'), rWert = document.getElementById('r-wert');
+function ueberblende() {
+  const v = rWert.value / 100, aktivAlt = karte.hasLayer(alt);
+  tk25.setOpacity(v); altUmgebung.setOpacity(0.45 * v);
+  if (aktivAlt && v < 1) { if (!karte.hasLayer(luftbild)) luftbild.addTo(karte).bringToBack(); }
+  else if (aktivAlt) karte.removeLayer(luftbild);
+}
+rWert.addEventListener('input', ueberblende);
+const ReglerCtl = L.Control.extend({onAdd: () => regler});
+new ReglerCtl({position: 'topright'}).addTo(karte);
+L.DomEvent.disableClickPropagation(regler); L.DomEvent.disableScrollPropagation(regler);
 let gespeichert = 'luft';
 try { gespeichert = localStorage.getItem('grundkarte') || 'luft'; } catch (e) {}
 setzeGrundkarte(gespeichert);
 for (const k in knoepfe) knoepfe[k].onclick = () => setzeGrundkarte(k);
+
+// Größere Schrift
+const bGross = document.getElementById('b-gross');
+function setzeGross(an) {
+  document.body.classList.toggle('gross', an);
+  bGross.setAttribute('aria-pressed', an);
+  for (const h of hoefe) h.marker.setRadius(an ? 8 : 6);
+  try { localStorage.setItem('gross', an ? '1' : ''); } catch (e) {}
+}
+bGross.onclick = () => setzeGross(!document.body.classList.contains('gross'));
 
 document.getElementById('b-ort').onclick = () => karte.locate({setView: true, maxZoom: 17});
 karte.on('locationerror', () => info('Standort nicht verfügbar.'));
@@ -86,6 +111,8 @@ fetch('data/hoefe.json').then(r => r.json()).then(d => {
       .bindPopup(() => popup(h))
       .addTo(karte);
   }
+  let gross = false; try { gross = !!localStorage.getItem('gross'); } catch (e) {}
+  setzeGross(gross);
   info(`${hoefe.length} Höfe · Stand ${d.stand}`);
 }).catch(() => info('Hofdaten konnten nicht geladen werden.'));
 

@@ -1,7 +1,7 @@
 // Service Worker: macht die Karte installierbar und offline nutzbar.
 // Seite + Hofnamen werden gespeichert, die Karte 1959 beim Ansehen nach und nach.
 // Fremde Kartenbilder (OpenStreetMap, Luftbild) werden NICHT gespeichert.
-const VERSION = 'v2';
+const VERSION = 'v3';
 const KERN = `kern-${VERSION}`, KACHELN = 'kacheln-1959-v1';
 const DATEIEN = ['./', 'index.html', 'app.js', 'hinweise.html', 'manifest.webmanifest',
   'lib/leaflet/leaflet.css', 'lib/leaflet/leaflet.js', 'data/hoefe.json',
