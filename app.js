@@ -125,4 +125,14 @@ liste.addEventListener('click', e => {
   if (li) gehZu(aktuelle[+li.dataset.i]);
 });
 document.addEventListener('click', e => { if (!e.target.closest('.suche')) liste.innerHTML = ''; });
+
+// App-Funktion (Home-Bildschirm, offline)
+if ('serviceWorker' in navigator) {
+  addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+}
+let installHinweis = null;
+const bApp = document.getElementById('b-app');
+addEventListener('beforeinstallprompt', e => { e.preventDefault(); installHinweis = e; bApp.hidden = false; });
+bApp.onclick = async () => { if (!installHinweis) return; installHinweis.prompt(); await installHinweis.userChoice; installHinweis = null; bApp.hidden = true; };
+addEventListener('appinstalled', () => { bApp.hidden = true; });
 }

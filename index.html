@@ -2,9 +2,17 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: https://tile.openstreetmap.org https://geoservices.bayern.de; script-src 'self'; style-src 'self' 'unsafe-inline'; connect-src 'self'; font-src 'self'; frame-src 'none'; object-src 'none'; base-uri 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: https://tile.openstreetmap.org https://geoservices.bayern.de; script-src 'self'; style-src 'self' 'unsafe-inline'; connect-src 'self'; font-src 'self'; manifest-src 'self'; worker-src 'self'; frame-src 'none'; object-src 'none'; base-uri 'self'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1f4d2b">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Hofnamen">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>Hofnamen im Isarwinkel</title>
 <meta name="description" content="Karte der alten Hofnamen rund um Bad Tölz, Gaißach und Lenggries, mit Luftbild und Suche.">
 <link rel="stylesheet" href="lib/leaflet/leaflet.css">
@@ -13,7 +21,7 @@
 *{box-sizing:border-box}
 html,body{margin:0;height:100%}
 body{font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--tinte);display:flex;flex-direction:column}
-header{background:var(--grün);color:#fff;padding:8px 12px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+header{background:var(--grün);color:#fff;padding:calc(8px + env(safe-area-inset-top)) calc(12px + env(safe-area-inset-right)) 8px calc(12px + env(safe-area-inset-left));display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 h1{font-size:19px;margin:0 12px 0 0;font-weight:700;white-space:nowrap}
 .suche{position:relative;flex:1 1 260px;max-width:460px}
 #q{width:100%;font-size:16px;padding:10px 12px;border:0;border-radius:8px}
@@ -23,7 +31,7 @@ h1{font-size:19px;margin:0 12px 0 0;font-weight:700;white-space:nowrap}
 #treffer li:hover,#treffer li.aktiv{background:var(--hell)}
 #treffer b{display:block}
 #treffer small{color:#555}
-.knöpfe{display:flex;gap:6px}
+.knöpfe{display:flex;flex-wrap:wrap;gap:6px}.knöpfe button[hidden]{display:none}
 .knöpfe button{font:inherit;font-size:15px;padding:9px 12px;border-radius:8px;border:2px solid #fff;background:transparent;color:#fff;cursor:pointer;min-height:44px}
 .knöpfe button[aria-pressed=true]{background:#fff;color:var(--grün);font-weight:700}
 #karte{flex:1;min-height:0}
@@ -34,7 +42,7 @@ h1{font-size:19px;margin:0 12px 0 0;font-weight:700;white-space:nowrap}
 .leaflet-popup-content{font-size:15px;line-height:1.4}
 .leaflet-popup-content h2{margin:0 0 4px;font-size:18px;color:var(--grün)}
 .leaflet-popup-content a{display:inline-block;margin-top:6px;margin-right:10px}
-#info{position:absolute;z-index:999;bottom:22px;left:10px;background:rgba(255,255,255,.95);padding:6px 10px;border-radius:6px;font-size:13px;box-shadow:0 1px 4px rgba(0,0,0,.3)}
+#info{margin-bottom:env(safe-area-inset-bottom);position:absolute;z-index:999;bottom:22px;left:10px;background:rgba(255,255,255,.95);padding:6px 10px;border-radius:6px;font-size:13px;box-shadow:0 1px 4px rgba(0,0,0,.3)}
 @media(max-width:600px){h1{font-size:17px;width:100%}.knöpfe button{padding:8px 10px;font-size:14px}}
 </style>
 </head>
@@ -50,6 +58,7 @@ h1{font-size:19px;margin:0 12px 0 0;font-weight:700;white-space:nowrap}
     <button id="b-luft" aria-pressed="true">Luftbild</button>
     <button id="b-alt" aria-pressed="false" title="Topographische Karte von 1959">Karte 1959</button>
     <button id="b-ort" title="Zu meinem Standort">Mein Standort</button>
+    <button id="b-app" hidden>Als App installieren</button>
   </div>
 </header>
 <div id="karte"></div>
