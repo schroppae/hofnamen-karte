@@ -12,8 +12,8 @@ import time
 import urllib.parse
 import urllib.request
 
-# Gebiet: Süd, West, Nord, Ost (Isarwinkel mit Umland, Kochel bis Holzkirchen-Süd)
-BBOX = (47.45, 11.25, 47.95, 11.85)
+# Gebiet: Süd, West, Nord, Ost (Bad Heilbrunn/Sachsenkam bis Lenggries/Jachenau)
+BBOX = (47.50, 11.38, 47.83, 11.72)
 
 SERVERS = [
     "https://overpass-api.de/api/interpreter",
@@ -22,7 +22,7 @@ SERVERS = [
 ]
 
 QUERY = """[out:json][timeout:120];
-nwr["loc_name"]({s},{w},{n},{e});
+nwr["loc_name"]["building"]({s},{w},{n},{e});
 out tags center;""".format(s=BBOX[0], w=BBOX[1], n=BBOX[2], e=BBOX[3])
 
 OUT = pathlib.Path(__file__).resolve().parent.parent / "data" / "hoefe.json"
