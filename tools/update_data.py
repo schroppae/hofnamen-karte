@@ -12,8 +12,8 @@ import time
 import urllib.parse
 import urllib.request
 
-# Gebiet: Süd, West, Nord, Ost (Bad Tölz bis Lenggries/Jachenau)
-BBOX = (47.50, 11.38, 47.80, 11.72)
+# Gebiet: Süd, West, Nord, Ost (Isarwinkel mit Umland, Kochel bis Holzkirchen-Süd)
+BBOX = (47.45, 11.25, 47.95, 11.85)
 
 SERVERS = [
     "https://overpass-api.de/api/interpreter",
